@@ -1,0 +1,15 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Charybdis · Проверка кнопок</title>
+<style>body{background:#f6f5f0;color:#153e41;font:17px/1.5 system-ui;margin:4vh auto;width:min(94%,880px)}h1{font-size:clamp(23px,4vw,36px)}#pad{background:#d6eee4;min-height:42vh;display:grid;place-content:center;user-select:none;border:2px solid #6b9786;border-radius:20px;text-align:center;padding:12px;touch-action:none}#pad.down{background:#154c4c;color:white}strong{font-size:25px}button{font:inherit;background:white;color:inherit;border:1px solid #aac2b8;border-radius:9px;padding:8px 18px}section{display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:12px}</style>
+<h1>Проверка кнопок трекбола</h1>
+<p>Покрути шарик внутри поля и сразу нажми ЛКМ. Повтори 5 раз. Затем сделай 5 кликов с паузой в секунду после движения. Сравни число нажатий со счётчиком.</p>
+<div id="pad"><strong id="counter"></strong><p id="state">Нажми в любом месте поля</p></div>
+<section><span id="stats"></span><button id="reset">Обнулить</button></section>
+<p>Цвет поля меняется на время удержания. Для проверки перетаскивания выдели эту строку. Время считается от последнего движения курсора в браузере, поэтому граница 500 мс приблизительная.</p>
+<script>
+const $=s=>document.querySelector(s),pad=$('#pad');let last,left,right,fast,slow,other;
+function show(){$('#counter').textContent='ЛКМ '+left+' · ПКМ '+right;$('#stats').textContent='ЛКМ до 500 мс — '+fast+' · после — '+slow+' · без движения — '+other}
+function reset(){left=right=fast=slow=other=0;last=null;pad.classList.remove('down');$('#state').textContent='Нажми в любом месте поля';show()}
+pad.onpointermove=e=>{if(e.movementX||e.movementY)last=performance.now()};
+pad.onpointerdown=e=>{if(e.button!==0&&e.button!==2)return;const dt=last===null?null:performance.now()-last;if(e.button===0){left++;if(dt===null)other++;else if(dt<500)fast++;else slow++}else right++;pad.setPointerCapture(e.pointerId);pad.classList.add('down');$('#state').textContent=dt===null?'Нажатие зарегистрировано':'После движения прошло '+Math.round(dt)+' мс';show()};
+pad.onlostpointercapture=()=>pad.classList.remove('down');pad.oncontextmenu=e=>e.preventDefault();$('#reset').onclick=reset;reset();
+</script></html>

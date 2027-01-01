@@ -1,0 +1,58 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charybdis · Проверка точности</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#173c3d;font:16px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{width:min(1080px,94%);margin:26px auto}h1{font-size:clamp(23px,3vw,34px);line-height:1.13;margin:6px 0 12px;letter-spacing:-.8px}
+.top,.bar,.stats{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+a{color:#1a6157}small{font:600 11px Menlo,monospace;text-transform:uppercase;letter-spacing:1.1px}
+button,select{font:inherit;border:1px solid #b6c8c0;background:#fffefa;color:#173c3d;padding:8px 14px;border-radius:10px;cursor:pointer}
+#start{background:#154c4c;color:white;border-color:#154c4c}button:disabled,select:disabled{opacity:.55;cursor:default}
+.bar{margin:18px 0 12px;justify-content:flex-start}.stats{margin-left:auto;font-size:14px}
+#pad{background:radial-gradient(#dbe2dc 1px,transparent 1px) 0 0/24px 24px,#fffefa;height:clamp(290px,47vh,480px);position:relative;display:grid;place-items:center;user-select:none;border:1px solid #c7d6cf;border-radius:20px;overflow:hidden}
+#target{border:none;border-radius:50%;position:absolute;background:#127965;box-shadow:0 0 0 4px #d2eee7,0 0 0 5px #90bdb3;transform:translate(-50%,-50%);padding:0;cursor:crosshair;touch-action:manipulation}
+#pad.active{cursor:crosshair}
+#target:after{content:'';position:absolute;inset:calc(50% - 2px);background:white;border-radius:100%}
+#status{max-width:510px;margin:22px;text-align:center;background:#fffefa;padding:16px;border-radius:12px}
+#status b{display:block;font-size:21px;margin-bottom:9px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #d5dad3;padding:10px 5px;font-size:14px}
+td:first-child,th:first-child{text-align:left}th{font-size:12px}p{color:#486263;max-width:900px;margin:9px 0}
+#clear{font-size:13px;margin:12px 0}#note{min-height:24px;color:#226854}
+@media(max-width:670px){.stats{margin:0;width:100%}td,th{font-size:11px;padding:8px 1px}#pad{height:320px}select,button{padding:7px}}
+</style>
+<main><div class="top"><small>Charybdis · 12 целей</small><a href="Work2.html">Карта Work 2 ↗</a></div>
+<h1>Насколько легко попасть в цель?</h1>
+<p>Пройди тест на текущей прошивке, затем на новой. Оставь то же окно, масштаб и скорость мыши в macOS. Выбор в списке только подписывает результат.</p>
+<div class="bar"><select id="mode" aria-label="Вариант прошивки"><option>Апрель · 1600</option><option>Linear · 1600</option><option selected>Linear · 1200</option><option>Linear · 1200 + X</option><option>Aim · 800</option><option>Work 2 · обычно</option><option>Work 2 · Язык</option><option>Work 2 · NAV + Язык</option></select><button id="start">Начать</button><button id="stop" disabled>Стоп</button>
+<div class="stats"><strong id="counter">0 из 12</strong><span id="miss">Промахи 0</span></div></div>
+<div id="pad"><div id="status"><b>Сначала нажми «Начать»</b>Попади в центральную метку, затем по очереди в 12 целей. Время пойдёт после центрального клика. При промахе цель остаётся на месте.</div><button id="target" aria-label="Мишень" hidden></button></div>
+<div id="note" role="status"></div>
+<table><thead><tr><th>Вариант</th><th>Поле</th><th>Сразу</th><th>Промахи</th><th>Медиана</th><th>Всего</th></tr></thead><tbody></tbody></table>
+<p>«Сразу» показывает, сколько целей ты взял с первой попытки. Сравни 2–3 прохода на вариант. Предпочтителен режим с меньшим числом промахов при сопоставимом времени.</p>
+<p>Для точного режима удерживай «Язык». Для быстрого сначала зажми NAV, потом «Язык». На второй попытке поменяй порядок режимов. Результаты остаются здесь до перезагрузки страницы.</p>
+<button id="clear">Очистить результаты</button></main>
+<script>
+const $=q=>document.querySelector(q),pad=$('#pad'),target=$('#target'),statusBox=$('#status');
+const seq=[[.5,.5,34],[.17,.23,28],[.82,.70,24],[.51,.60,18],[.46,.53,14],[.83,.21,26],[.18,.79,22],[.26,.68,16],[.73,.63,18],[.78,.70,14],[.37,.18,22],[.64,.36,16],[.52,.47,14]];
+let i=-1,errors,dirty,good,start,last,times,w,h;
+function lock(on){$('#start').disabled=on;$('#mode').disabled=on;$('#clear').disabled=on;$('#stop').disabled=!on;pad.classList.toggle('active',on);target.hidden=!on;statusBox.hidden=on}
+function draw(){const [x,y,d]=seq[i];Object.assign(target.style,{left:x*100+'%',top:y*100+'%',width:d+'px',height:d+'px'});$('#counter').textContent=Math.max(i-1,0)+' из 12';$('#miss').textContent='Промахи '+errors}
+$('#start').onclick=()=>{i=0;good=errors=0;dirty=false;times=[];w=pad.clientWidth;h=pad.clientHeight;lock(true);draw();$('#note').textContent='Нажми центральную метку для запуска отсчёта.'};
+function stop(text){lock(false);i=-1;statusBox.textContent=text;$('#note').textContent=''}
+$('#stop').onclick=()=>stop('Проход остановлен. Нажми «Начать» для новой попытки.');
+$('#clear').onclick=()=>{$('tbody').replaceChildren();stop('Таблица очищена.');$('#counter').textContent='0 из 12';$('#miss').textContent='Промахи 0'};
+const seconds=n=>(n/1000).toFixed(2).replace('.',',')+' с';
+pad.addEventListener('pointerdown',e=>{
+ if(i<0||e.button!==0)return;
+ if(w!==pad.clientWidth||h!==pad.clientHeight)return stop('Размер поля изменился. Начни заново в этом окне.');
+ if(e.target!==target){if(i>0){dirty=true;errors++;draw()}return}
+ const now=performance.now();
+ if(i===0){start=now;$('#note').textContent='Нажимай зелёную цель. Размер меняется от 14 до 28 пикселей.'}
+ else{times.push(now-last);if(!dirty)good++}
+ dirty=false;last=now;i++;
+ if(i<seq.length)return draw();
+ times.sort((a,b)=>a-b);
+ const row=$('tbody').insertRow(0);
+ for(const v of [$('#mode').value,w+'×'+h,good+'/12',errors,seconds((times[5]+times[6])/2),seconds(now-start)])row.insertCell().textContent=v;
+ $('#counter').textContent='12 из 12';stop('С первой попытки — '+good+' из 12. Время — '+seconds(now-start)+'. Выбери следующий режим и повтори.');
+});
+</script></html>

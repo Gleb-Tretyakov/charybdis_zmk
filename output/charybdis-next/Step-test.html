@@ -1,0 +1,37 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charybdis · Шаг курсора</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;background:#f6f5f0;color:#153e41;margin:5vh auto;width:min(94%,900px)}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:6px 0 15px}
+small{font:600 11px Menlo,monospace;text-transform:uppercase;letter-spacing:1px}p{color:#375759}section{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}article{flex:1;background:#fffefa;border:1px solid #d5dad3;border-radius:16px;padding:14px;min-width:135px}strong{display:block;font-size:26px}#pad{background:radial-gradient(#bed9cf 1px,transparent 1px) 0 0/24px 24px,#e6f4ed;height:clamp(230px,40vh,460px);display:grid;place-items:center;cursor:crosshair;border:1px solid #95bcae;border-radius:18px;user-select:none;text-align:center;padding:12px}#status{background:#e6f4ed;font-weight:600;pointer-events:none;padding:6px 15px}
+button{color:white;background:#154c4c;border:none;border-radius:10px;padding:10px 18px;font:inherit;cursor:pointer}
+</style>
+<main><small>Charybdis · Проверка шага</small><h1>Шаг курсора</h1>
+<p>Только шариком медленно води по зелёному полю влево и вправо, потом вверх и вниз. Не кликай. После 100 изменений счётчик остановится. Оставь прежний масштаб страницы.</p>
+<section><article>Замеры<strong id="n">0 / 100</strong></article><article>Мин. шаг<strong id="min">—</strong></article><article>Шаг 1 px<strong id="one">—</strong></article><article>Кратны 3 px<strong id="three">—</strong></article></section>
+<div id="pad"><div id="status">Наведи курсор сюда</div></div>
+<p id="info">Сравни минимальный шаг и долю одиночных движений при одинаковом масштабе.</p>
+<button id="reset">Повторить</button>
+<p>Считаются ненулевые изменения по X и Y в CSS-пикселях, отдельно по осям. Браузер может объединять события. Страница не определяет, каким устройством ты водишь. Данные не отправляются и не сохраняются.</p></main>
+<script>
+const $=q=>document.querySelector(q),p=$('#pad');let last=null,steps=[];
+function render(){
+ let n=steps.length;
+ $('#n').textContent=n+' / 100';
+ $('#min').textContent=n?Math.min(...steps)+' px':'—';
+ $('#one').textContent=n?steps.filter(x=>x===1).length:'—';
+ $('#three').textContent=n?Math.round(100*steps.filter(x=>x%3===0).length/n)+'%':'—';
+ $('#status').textContent=!n?'Наведи курсор сюда':n<100?'Продолжай медленно двигать шарик':Math.min(...steps)<3?'Есть движения с шагом меньше 3 px':'Шаг меньше 3 px не зарегистрирован';
+}
+p.onpointerenter=p.onpointerleave=()=>{last=null};
+p.onpointermove=e=>{
+ const events=e.getCoalescedEvents?.()||[];
+ for(const a of events.length?events:[e]){
+ if(steps.length>=100)break;
+ const now=[a.clientX,a.clientY];
+ if(last)for(const k of [0,1]){const v=Math.round(Math.abs(now[k]-last[k])*1000)/1000;if(v&&steps.length<100)steps.push(v)}
+ last=now;
+ }
+ render();
+};
+$('#reset').onclick=()=>{steps=[];last=null;render()};
+</script></html>

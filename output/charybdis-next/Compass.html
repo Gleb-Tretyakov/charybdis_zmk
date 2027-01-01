@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charybdis · Восемь направлений</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#153e41;font:16px/1.45 system-ui,-apple-system,sans-serif}
+main{width:min(1060px,94%);margin:24px auto}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.7px;margin:6px 0 12px}
+h2{font-size:20px;margin:0}small{font:600 11px/1.3 Menlo,monospace;text-transform:uppercase;letter-spacing:1.1px;color:#476664}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button,select{font:inherit;background:#fffefa;color:#173c3d;padding:8px 13px;border:1px solid #c0d0c8;border-radius:10px;cursor:pointer}
+button:disabled,select:disabled{opacity:.5;cursor:default}.primary{background:#154c4c;color:white;border-color:#154c4c}
+#gauge{height:5px;border-radius:4px;background:#d9e2dd;margin:12px 0 16px}#fill{height:100%;border-radius:4px;background:#157665;transition:width .15s}
+#prompt{display:flex;align-items:center;gap:16px;min-height:96px;padding:13px 20px;background:#173e40;color:white;border-radius:16px;margin-bottom:12px}
+#arrow{font-size:37px;line-height:1;font-weight:600;color:#b9f4d8;width:50px;text-align:center;flex:none}
+#how{font-size:15px;color:#e3efe8;margin-top:3px}#field{border:1px solid #ccd9d1;border-radius:18px;background:#fffefa;position:relative;display:grid;place-items:center;height:clamp(320px,47vh,530px);touch-action:none;user-select:none;overflow:hidden}
+#dot{display:grid;place-items:center;background:#126955;box-shadow:0 0 0 7px #dcece3,0 0 0 8px #90bdb3;border:0;border-radius:50%;width:92px;height:92px;font-size:15px;color:white;font-weight:600;padding:0}
+#field.drag,#field.drag *{cursor:none}
+#field.drag #dot{background:#8da49d;box-shadow:none}
+#field.rest #dot{background:#a25b22;box-shadow:0 0 0 7px #fae7cd}
+#msg{min-height:28px;padding:5px 0;color:#9b4218;font-size:14px}
+p{margin:9px 0;color:#385858}details{margin-top:16px;color:#365858}summary{cursor:pointer;font-weight:600}
+#out{background:#fffefa;border:1px solid #d1dcd5;border-radius:18px;padding:20px}
+#plot{width:100%;height:auto;max-height:300px}#plot text{fill:#27494b;font-family:system-ui;font-size:15px}
+.columns{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:18px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px 4px;border-bottom:1px solid #dce2db;text-align:right;font-size:14px}td:first-child,th:first-child{text-align:left}
+th{font-size:12px;color:#42625f}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:13px 0}.cards div{font-size:13px;background:#e6f2ec;border-radius:12px;padding:13px}.cards b{display:block;font-size:22px;letter-spacing:-.5px}
+#field[hidden],[hidden]{display:none!important}.sub{font-size:14px;margin:10px 0}#counter{font-variant-numeric:tabular-nums}#saved{margin-top:16px;font-size:14px}a{color:#176655}
+@media(max-width:680px){.columns,.cards{grid-template-columns:1fr}#prompt{padding:12px;gap:6px}#arrow{font-size:24px;width:33px}#how{font-size:13px}#out{padding:12px}button,select{font-size:14px}td,th{font-size:12px}#plot{max-height:215px}}
+
+#field{height:clamp(310px,49vh,540px)}
+#aim{position:absolute;height:96%;width:96%;pointer-events:none}
+#field.drag #aim{opacity:.08}
+#field.drag #dot{visibility:hidden}
+#field.drag{cursor:none}
+#dot{position:relative;z-index:1;width:84px;height:84px}
+#plot{max-height:390px}
+#msg{color:#795528;font-size:15px}
+.dia{background:#edf5f2}
+#out{padding:14px}
+#round{color:#456460;font-size:14px}
+#export{font-weight:bold}
+.cta{margin-top:12px}
+#field.ready #dot:hover{background:#115343}
+@media(max-width:680px){#plot{max-height:285px}.cards{grid-template-columns:repeat(2,1fr)}.cards div{font-size:12px}.cards b{font-size:17px}}
+</style>
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charybdis · Восемь направлений</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#153e41;font:16px/1.45 system-ui,-apple-system,sans-serif}
+main{width:min(1060px,94%);margin:24px auto}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.7px;margin:6px 0 12px}
+h2{font-size:20px;margin:0}small{font:600 11px/1.3 Menlo,monospace;text-transform:uppercase;letter-spacing:1.1px;color:#476664}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button,select{font:inherit;background:#fffefa;color:#173c3d;padding:8px 13px;border:1px solid #c0d0c8;border-radius:10px;cursor:pointer}
+button:disabled,select:disabled{opacity:.5;cursor:default}.primary{background:#154c4c;color:white;border-color:#154c4c}
+#gauge{height:5px;border-radius:4px;background:#d9e2dd;margin:12px 0 16px}#fill{height:100%;border-radius:4px;background:#157665;transition:width .15s}
+#prompt{display:flex;align-items:center;gap:16px;min-height:96px;padding:13px 20px;background:#173e40;color:white;border-radius:16px;margin-bottom:12px}
+#arrow{font-size:37px;line-height:1;font-weight:600;color:#b9f4d8;width:50px;text-align:center;flex:none}
+#how{font-size:15px;color:#e3efe8;margin-top:3px}#field{border:1px solid #ccd9d1;border-radius:18px;background:#fffefa;position:relative;display:grid;place-items:center;height:clamp(320px,47vh,530px);touch-action:none;user-select:none;overflow:hidden}
+#dot{display:grid;place-items:center;background:#126955;box-shadow:0 0 0 7px #dcece3,0 0 0 8px #90bdb3;border:0;border-radius:50%;width:92px;height:92px;font-size:15px;color:white;font-weight:600;padding:0}
+#field.drag,#field.drag *{cursor:none}
+#field.drag #dot{background:#8da49d;box-shadow:none}
+#field.rest #dot{background:#a25b22;box-shadow:0 0 0 7px #fae7cd}
+#msg{min-height:28px;padding:5px 0;color:#9b4218;font-size:14px}
+p{margin:9px 0;color:#385858}details{margin-top:16px;color:#365858}summary{cursor:pointer;font-weight:600}
+#out{background:#fffefa;border:1px solid #d1dcd5;border-radius:18px;padding:20px}
+#plot{width:100%;height:auto;max-height:300px}#plot text{fill:#27494b;font-family:system-ui;font-size:15px}
+.columns{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:18px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px 4px;border-bottom:1px solid #dce2db;text-align:right;font-size:14px}td:first-child,th:first-child{text-align:left}
+th{font-size:12px;color:#42625f}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:13px 0}.cards div{font-size:13px;background:#e6f2ec;border-radius:12px;padding:13px}.cards b{display:block;font-size:22px;letter-spacing:-.5px}
+#field[hidden],[hidden]{display:none!important}.sub{font-size:14px;margin:10px 0}#counter{font-variant-numeric:tabular-nums}#saved{margin-top:16px;font-size:14px}a{color:#176655}
+@media(max-width:680px){.columns,.cards{grid-template-columns:1fr}#prompt{padding:12px;gap:6px}#arrow{font-size:24px;width:33px}#how{font-size:13px}#out{padding:12px}button,select{font-size:14px}td,th{font-size:12px}#plot{max-height:215px}}
+
+#field{height:clamp(310px,49vh,540px)}
+#aim{position:absolute;height:96%;width:96%;pointer-events:none}
+#field.drag #aim{opacity:.08}
+#field.drag #dot{visibility:hidden}
+#field.drag{cursor:none}
+#dot{position:relative;z-index:1;width:84px;height:84px}
+#plot{max-height:390px}
+#msg{color:#795528;font-size:15px}
+.dia{background:#edf5f2}
+#out{padding:14px}
+#round{color:#456460;font-size:14px}
+#export{font-weight:bold}
+.cta{margin-top:12px}
+#field.ready #dot:hover{background:#115343}
+@media(max-width:680px){#plot{max-height:285px}.cards{grid-template-columns:repeat(2,1fr)}.cards div{font-size:12px}.cards b{font-size:17px}}
+</style>
+<main>
+<div class="row"><small>Charybdis · Linear 1200 Hold</small><span id="round"></span></div>
+<h1>Куда идёт шарик</h1>
+<div class="row"><span>Обычный режим, без X. Восемь направлений, три круга.</span><b id="counter"></b></div>
+<div id="gauge"><div id="fill"></div></div>
+<div id="prompt"><div id="arrow"></div><div aria-live="polite"><h2 id="task"></h2><div id="how"></div></div></div>
+<div id="field"><svg id="aim" viewBox="-180 -180 360 360"></svg><button id="dot" tabindex="-1">Зажми</button></div>
+<div id="out" hidden></div>
+<div id="msg" role="status"></div>
+<div class="row"><div><button id="undo">Назад на шаг</button> <button id="restart">Сначала</button></div>
+<button id="export" class="primary" hidden>Скачать замеры</button></div>
+<details><summary>Как проходить и читать результат</summary>
+<p>Оставь половинки в своём обычном положении. Не меняй скорость и масштаб. Диагонали идут под 45°. Начинай внутри круга и двигайся по ощущению. Не нужно попадать в кончик стрелки. Курсор скрыт, пока держишь левую кнопку мыши.</p>
+<p>Кнопка «Назад на шаг» позволяет заменить ошибочную попытку. При слишком коротком ходе или выходе за край окна движение не засчитывается. Если X уже включён, для возврата к обычному режиму во время вращения шарика нажми физическую X (Ч) один раз.</p>
+<p>В таблице показана медиана отклонений трёх движений по средней части хода и максимальная разница с этой медианой. Плюс — поворот по часовой стрелке. Медиана абсолютных ошибок считается по всем 12 движениям для каждой группы. Длины линий на графике приведены к одному радиусу.</p>
+<p>Выгрузка включает относительные координаты и времена внутри движений. Данные не отправляются со страницы и не сохраняются после её закрытия без скачивания.</p>
+</details></main>
+<script>
+const $=q=>document.querySelector(q),area=$('#field'),dot=$('#dot');
+const dirs=['Вправо','Вправо вниз','Вниз','Влево вниз','Влево','Влево вверх','Вверх','Вправо вверх'], arrows=['→','↘','↓','↙','←','↖','↑','↗'];
+const order=[0,5,2,7,4,1,6,3, 6,1,4,7,2,5,0,3, 7,3,0,6,1,5,2,4];
+const norm=a=>((a+540)%360+360)%360-180;
+const median=a=>{const s=[...a].sort((a,b)=>a-b);return (s[(s.length-1)>>1]+s[s.length>>1])/2};
+const angle=(x,y)=>Math.atan2(y,x)*180/Math.PI;
+const fmt=n=>n.toFixed(1).replace('.',','),deg=n=>(n>0.049?'+':'')+fmt(n)+'°';
+const circle=a=>{let r=angle(a.reduce((s,n)=>s+Math.cos(n*Math.PI/180),0),a.reduce((s,n)=>s+Math.sin(n*Math.PI/180),0));return norm(r+median(a.map(n=>norm(n-r))))};
+let points=[],active=null;
+function guide(d){
+ return '<circle r="137" fill="none" stroke="#d7dfd9" stroke-dasharray="4 4"/>'+dirs.map((_,j)=>'<g transform="rotate('+45*j+')"><path d="M56 0H142" stroke="'+(d===j?'#19765f':'#dee6df')+'" stroke-width="'+(d===j?5:1.6)+'"/>'+(d===j?'<path d="M124 -15L146 0 124 15" fill="none" stroke="#19765f" stroke-width="5"/>':'')+'</g>').join('')
+}
+function update(msg=''){
+ const i=points.length,d=order[i],done=i===24;
+ $('#round').textContent=done?'Готово':'Круг '+(1+Math.floor(i/8))+' из 3';
+ $('#counter').textContent=i+' / 24';$('#fill').style.width=i/24*100+'%';
+ $('#undo').disabled=!i;$('#export').hidden=!done;area.hidden=done;$('#out').hidden=!done;
+ $('#arrow').textContent=done?'✓':arrows[d];
+ $('#task').textContent=done?'Все восемь направлений измерены':dirs[d]+' · '+(i%8+1)+' из 8';
+ $('#how').textContent=done?'Нажми «Скачать замеры». По файлу можно сравнить прямые и диагональные ходы.':'Зажми левую кнопку на круге, прокати шарик по стрелке одним движением и отпусти кнопку. Курсор временно исчезнет.';
+ $('#msg').textContent=msg;area.className='ready';$('#restart').disabled=!i;
+ if(done)report();else $('#aim').innerHTML=guide(d)
+}
+function record(e){
+ if(!active||e.pointerId!==active.id)return;
+ const q={x:e.clientX-active.x,y:e.clientY-active.y,t:Math.round(e.timeStamp-active.start)};
+ if(e.clientX<2||e.clientY<2||e.clientX>innerWidth-3||e.clientY>innerHeight-3)active.edge=true;
+ active.trace.push(q);
+}
+area.onpointerdown=e=>{
+ if(e.button!==0||active||e.target!==dot||points.length>=24)return;
+ e.preventDefault();area.setPointerCapture(e.pointerId);
+ active={x:e.clientX,y:e.clientY,start:e.timeStamp,id:e.pointerId,d:order[points.length],trace:[{x:0,y:0,t:0}]};
+ area.className='drag';$('#msg').textContent='';
+};
+window.addEventListener('pointermove',e=>{
+ if(!active)return;
+ const list=e.getCoalescedEvents?.()||[];
+ for(const ev of list.length?list:[e])record(ev)
+});
+area.onpointerup=e=>{
+ if(!active||e.pointerId!==active.id)return;
+ record(e);
+ const {d,trace,edge}=active;active=null;
+ const up=trace.at(-1),span=Math.hypot(up.x,up.y);
+ if(edge)return update('Курсор достиг края окна. Повтори более коротким движением.');
+ if(span<35||trace.length<5)return update('Слишком короткий ход. Повтори чуть длиннее.');
+ const mid=trace.filter(q=>Math.hypot(q.x,q.y)>=span*.32&&Math.hypot(q.x,q.y)<=span*.85);
+ if(mid.length<2)return update('Мало точек в средней части. Повтори плавнее.');
+ const deviation=circle(mid.map(q=>norm(angle(q.x,q.y)-d*45)));
+ points.push({d,direction:dirs[d],target:d*45,deviation,span,trace});
+ update(Math.abs(deviation)>55?'Сильное отклонение. Если случайно перепутал стрелку, нажми «Назад на шаг».':'');
+};
+function cancel(){if(active){active=null;update('Попытка прервалась. Повтори текущее движение.')}}
+area.onpointercancel=area.onlostpointercapture=cancel;window.addEventListener('blur',cancel);window.addEventListener('resize',cancel);
+$('#restart').onclick=()=>{if(confirm('Стереть текущие замеры и начать заново?')){points=[];update()}};
+$('#undo').onclick=()=>{points.pop();update()};
+function report(){
+ const rows=dirs.map((name,d)=>{let r=points.filter(p=>p.d===d),a=circle(r.map(p=>p.deviation)),spread=Math.max(...r.map(p=>Math.abs(norm(a-p.deviation))));
+ return {name,d,a,spread}});
+ let svg=guide(-1);
+ for(let p of points){
+  const k=137/p.span;
+  const xy=q=>(q.x*k).toFixed(2)+','+(q.y*k).toFixed(2);
+  svg+='<polyline fill="none" stroke="'+(p.d%2?'#4756ad':'#147663')+'" stroke-opacity=".72" stroke-width="2.2" points="'+p.trace.map(xy).join(' ')+'"/>';
+ }
+ const metric=g=>fmt(median(points.filter(q=>q.d%2===g).map(p=>Math.abs(p.deviation))))+'°';
+ $('#out').innerHTML='<div class="columns"><div><svg id="plot" viewBox="-180 -180 360 360">'+svg+'<circle r="4" fill="#173e40"/></svg><p class="sub">Зелёные линии — прямые направления, синие — диагонали. Серые лучи показывают цель.</p></div><div><h2>Отклонение от стрелки</h2><p class="sub">Медиана абсолютной ошибки по осям <b>'+metric(0)+'</b>, по диагоналям <b>'+metric(1)+'</b>.</p><table><thead><tr><th>Направление</th><th>Медиана</th><th>Разброс</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r.d%2?'dia':'')+'"><td>'+arrows[r.d]+' '+r.name+'</td><td>'+deg(r.a)+'</td><td>'+fmt(r.spread)+'°</td></tr>').join('')+'</tbody></table><p class="sub">Плюс — по часовой стрелке, минус — против.</p></div></div>';
+}
+$('#export').onclick=()=>{
+ const link=document.createElement('a'),file=new Blob([JSON.stringify({format:'charybdis-8-v1',expectedMode:'Linear 1200 Hold, normal',screenY:'down',points})],{type:'application/json'});
+ link.href=URL.createObjectURL(file);link.download='Charybdis-8.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+};
+update();
+</script></html>

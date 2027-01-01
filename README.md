@@ -1,5 +1,30 @@
 # Полное руководство по оптимизированной раскладке Charybdis
 
+## Версии прошивок
+
+Проверенная версия **Linear 1200 Hold** сохранена в теге `linear-1200-hold-v1` на ветке `stable/linear-1200-hold`. На этой ветке экспериментов исходная конфигурация в `config/` оставлена апрельской, чтобы предыдущие варианты продолжали собираться. Обычная сборка из этой ветки в GitHub Actions даст апрельский вариант.
+
+| Вариант | Назначение | Файлы |
+|---|---|---|
+| Linear 1200 Hold | Проверено на клавиатуре. Обычный ход 1200 CPI, удержание X для точности, постоянные клики слева | [RIGHT](output/charybdis-next/Linear-1200-Hold/Linear-1200-Hold_RIGHT.uf2) · [совместимый LEFT](output/charybdis-next/Rollback-April/Rollback-April_LEFT.uf2) |
+| Linear 1600 Hold | Предыдущий вариант с удержанием X | [RIGHT](output/charybdis-next/Linear-1600-Hold/Linear-1600-Hold_RIGHT.uf2) |
+| Апрель | Исходная пара | [Откат](output/charybdis-next/Rollback-April) |
+| A / B | Раздельная диагностика сна и Bluetooth | [Сборки и инструкция](output/charybdis/) |
+| Work / Work 2 | Экспериментальные раскладки | [Work](output/charybdis/Work/) · [Work 2](output/charybdis-next/Work2/) |
+
+[Исходники и команды сборки](experiments/charybdis/README.md) · [Тесты и промежуточные версии](output/charybdis-next/README.md)
+
+Для извлечения проверенной пары без смены ветки в корне репозитория выполни команды ниже. Каталог для восстановления создаётся заново.
+
+```sh
+restore_dir=$(mktemp -d)
+git archive linear-1200-hold-v1 firmware/linear-1200-hold | tar -xf - -C "$restore_dir"
+(cd "$restore_dir/firmware/linear-1200-hold" && shasum -a 256 -c SHA256SUMS.txt)
+printf '%s\n' "$restore_dir/firmware/linear-1200-hold"
+```
+
+Дальше описана базовая конфигурация апреля.
+
 ## Обзор
 
 Эта раскладка специально оптимизирована для программиста-менеджера, который работает в VS Code с vim плагином, управляет задачами и переключается между языками. Основной слой - QWERTY для удобного переключения между английским и русским языками.

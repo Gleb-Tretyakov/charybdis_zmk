@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charybdis · Направление и клик</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#153e41;font:16px/1.45 system-ui,-apple-system,sans-serif}
+main{width:min(1060px,94%);margin:24px auto}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.7px;margin:6px 0 12px}
+h2{font-size:20px;margin:0}small{font:600 11px/1.3 Menlo,monospace;text-transform:uppercase;letter-spacing:1.1px;color:#476664}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button,select{font:inherit;background:#fffefa;color:#173c3d;padding:8px 13px;border:1px solid #c0d0c8;border-radius:10px;cursor:pointer}
+button:disabled,select:disabled{opacity:.5;cursor:default}.primary{background:#154c4c;color:white;border-color:#154c4c}
+#gauge{height:5px;border-radius:4px;background:#d9e2dd;margin:12px 0 16px}#fill{height:100%;border-radius:4px;background:#157665;transition:width .15s}
+#prompt{display:flex;align-items:center;gap:16px;min-height:96px;padding:13px 20px;background:#173e40;color:white;border-radius:16px;margin-bottom:12px}
+#arrow{font-size:37px;line-height:1;font-weight:600;color:#b9f4d8;width:50px;text-align:center;flex:none}
+#how{font-size:15px;color:#e3efe8;margin-top:3px}#field{border:1px solid #ccd9d1;border-radius:18px;background:#fffefa;position:relative;display:grid;place-items:center;height:clamp(320px,47vh,530px);touch-action:none;user-select:none;overflow:hidden}
+#dot{display:grid;place-items:center;background:#126955;box-shadow:0 0 0 7px #dcece3,0 0 0 8px #90bdb3;border:0;border-radius:50%;width:92px;height:92px;font-size:15px;color:white;font-weight:600;padding:0}
+#field.drag,#field.drag *{cursor:none}
+#field.drag #dot{background:#8da49d;box-shadow:none}
+#field.rest #dot{background:#a25b22;box-shadow:0 0 0 7px #fae7cd}
+#msg{min-height:28px;padding:5px 0;color:#9b4218;font-size:14px}
+p{margin:9px 0;color:#385858}details{margin-top:16px;color:#365858}summary{cursor:pointer;font-weight:600}
+#out{background:#fffefa;border:1px solid #d1dcd5;border-radius:18px;padding:20px}
+#plot{width:100%;height:auto;max-height:300px}#plot text{fill:#27494b;font-family:system-ui;font-size:15px}
+.columns{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:18px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px 4px;border-bottom:1px solid #dce2db;text-align:right;font-size:14px}td:first-child,th:first-child{text-align:left}
+th{font-size:12px;color:#42625f}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:13px 0}.cards div{font-size:13px;background:#e6f2ec;border-radius:12px;padding:13px}.cards b{display:block;font-size:22px;letter-spacing:-.5px}
+#field[hidden],[hidden]{display:none!important}.sub{font-size:14px;margin:10px 0}#counter{font-variant-numeric:tabular-nums}#saved{margin-top:16px;font-size:14px}a{color:#176655}
+@media(max-width:680px){.columns,.cards{grid-template-columns:1fr}#prompt{padding:12px;gap:6px}#arrow{font-size:24px;width:33px}#how{font-size:13px}#out{padding:12px}button,select{font-size:14px}td,th{font-size:12px}#plot{max-height:215px}}
+</style>
+<main><div class="row"><small>Charybdis · Aim 800 Click</small><select id="mode" aria-label="Подпись серии"><option>Обычный · 800</option><option>Точный · X</option></select></div>
+<h1>Направление и клик</h1>
+<div class="row"><span id="label">Сначала обычный режим. Список справа только подписывает серию.</span><b id="counter"></b></div>
+<div id="gauge"><div id="fill"></div></div>
+<div id="prompt"><div id="arrow"></div><div aria-live="polite"><h2 id="task"></h2><div id="how"></div></div></div>
+<div id="field"><button id="dot" tabindex="-1">ЛКМ</button></div>
+<div id="out" hidden></div>
+<div id="msg" role="status"></div>
+<div class="row"><div><button id="undo">Назад на шаг</button> <button id="restart">Сначала</button></div><div><button id="export" hidden>Скачать замеры</button> <button id="next" class="primary" hidden>Следующая серия</button></div></div>
+<div id="saved"></div>
+<details><summary>Как включить точный режим и что здесь измеряется</summary>
+<p>На прошивке Aim 800 Click покрути шарик и, пока он движется, один раз нажми физическую X (Ч). Чтобы вернуться к обычной скорости, повтори. Перед новой серией проверь скорость. Страница не меняет режим клавиатуры и не может сама определить, включён ли он.</p>
+<p>Сделай 3 отдельных клика без касания шарика и 12 движений, по 3 в каждую сторону. Смотри на стрелку, затем переведи взгляд на руку. Во время движения курсор скрыт. Не старайся выпрямить линию на экране. Отпусти кнопку и убери палец с шарика одновременно, замри на полсекунды.</p>
+<p>Наклон оценивается по средней части хода до отпускания. Плюс означает отклонение по часовой стрелке. Сдвиг после отпускания — максимальное расстояние от точки отпускания ЛКМ за 350 мс. Это время события кнопки, момент отрыва пальца от шарика браузер не знает. Влияние руки, ускорения macOS и сенсора по одной серии не разделить.</p>
+<p>Замеры остаются на этой странице до её закрытия или обновления. В выгрузку входят только относительные координаты и времена внутри попыток. <a href="Aim-test.html" target="_blank" rel="noopener">Тест попаданий</a></p></details>
+</main>
+<script>
+const $=q=>document.querySelector(q),area=$('#field'),dot=$('#dot'),mode=$('#mode');
+const dirs=['Вправо','Вниз','Влево','Вверх'],arrows=['→','↓','←','↑'],order=[-1,-1,-1,0,2,3,1,2,0,1,3,3,1,0,2];
+const norm=a=>((a+540)%360+360)%360-180;
+const median=a=>{const s=[...a].sort((a,b)=>a-b);return (s[(s.length-1)>>1]+s[s.length>>1])/2};
+const angle=(x,y)=>Math.atan2(y,x)*180/Math.PI;
+const fmt=n=>n.toFixed(1).replace('.',','),deg=n=>(n>0.049?'+':'')+fmt(n)+'°';
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const circle=a=>{let r=angle(a.reduce((s,n)=>s+Math.cos(n*Math.PI/180),0),a.reduce((s,n)=>s+Math.sin(n*Math.PI/180),0));return norm(r+median(a.map(n=>norm(n-r))))};
+let runs=[],points=[],active=null,timer,phase='ready';
+function update(){
+ const i=points.length,d=order[i],done=i===order.length,busy=phase!=='ready';
+ $('#counter').textContent=i+' / '+order.length;$('#fill').style.width=i/order.length*100+'%';
+ mode.disabled=!!i||busy; $('#undo').disabled=!i||busy;$('#restart').disabled=busy;
+ $('#next').hidden=!done;$('#export').hidden=!done;area.hidden=done;$('#out').hidden=!done;
+ $('#label').textContent=mode.selectedIndex?'Точный режим включается на клавиатуре. Список только подписывает серию.': 'Обычный режим. Список справа только подписывает серию.';
+ $('#arrow').textContent=done?'✓':d===-1?'●':arrows[d];
+ $('#task').textContent=done?mode.value+' · серия готова':d===-1?'Клик без движения · '+(i+1)+' из 3':dirs[d]+' · '+(i-2)+' из 12';
+ $('#how').textContent=done?'Сделай скриншот графика и таблицы. Для подробного разбора можно скачать замеры.':d===-1?'Наведи курсор на круг и убери палец с шарика. Кликни левой рукой один раз. Подожди, пока круг снова станет зелёным.':'Зажми ЛКМ на круге. Одним коротким движением прокати шарик по стрелке. Отпусти ЛКМ и шарик вместе. Замри на полсекунды.';
+ dot.textContent=phase==='rest'?'Замри':phase==='drag'?'':d===-1?'Клик':'Зажми';
+ if(done)report();
+}
+function renderSaved(){
+ $('#saved').replaceChildren();
+ for(const r of runs){const p=document.createElement('p');p.textContent=r.name+' · '+r.summary;$('#saved').append(p)}
+}
+function clearAttempt(message=''){
+ clearTimeout(timer);active=null;phase='ready';area.className='';$('#msg').textContent=message;update()
+}
+function locationOf(e){
+ return {x:e.clientX-active.x,y:e.clientY-active.y,t:Math.round(e.timeStamp-active.start)}
+}
+function record(e){
+ if(!active||e.pointerId!==active.id)return;
+ const q=locationOf(e);
+ if(phase==='rest'&&q.t-active.up.t>350)return;
+ if(e.clientX<2||e.clientY<2||e.clientX>innerWidth-3||e.clientY>innerHeight-3)active.edge=true;
+ active.trace.push(q);
+}
+area.onpointerdown=e=>{
+ if(e.button!==0||phase!=='ready'||e.target!==dot||points.length>=15)return;
+ e.preventDefault();area.setPointerCapture(e.pointerId);
+ active={x:e.clientX,y:e.clientY,start:e.timeStamp,id:e.pointerId,d:order[points.length],trace:[{x:0,y:0,t:0}]};
+ phase='drag';area.className=active.d<0?'':'drag';$('#msg').textContent='';update()
+};
+window.addEventListener('pointermove',e=>{
+ if(!active)return;
+ const list=e.getCoalescedEvents?.()||[];
+ for(const ev of list.length?list:[e])record(ev)
+});
+area.onpointerup=e=>{
+ if(!active||phase!=='drag'||e.pointerId!==active.id)return;
+ record(e);active.up=locationOf(e);active.index=active.trace.length-1;phase='rest';area.className='rest';update();timer=setTimeout(finish,370);
+};
+function finish(){
+ const a=active;if(!a)return;
+ const {d,trace,up,index}=a,before=trace.slice(0,index+1);
+ if(a.edge)return clearAttempt('Курсор достиг края окна. Повтори более коротким движением.');
+ const span=Math.hypot(up.x,up.y),peak=Math.max(...trace.map(q=>Math.hypot(q.x,q.y)));
+ const after=Math.max(...trace.slice(index).map(q=>dist(q,up)));
+ const tail=Math.max(...before.filter(q=>q.t>=up.t-80).map(q=>dist(q,up)));
+ let deviation=null;
+ if(d>=0){
+  if(span<38||before.length<5)return clearAttempt('Слишком короткий ход. Повтори чуть длиннее и плавнее.');
+  const mid=before.filter(q=>Math.hypot(q.x,q.y)>=span*.32&&Math.hypot(q.x,q.y)<=span*.85);
+  if(mid.length<2)return clearAttempt('Мало точек в середине хода. Повтори медленнее.');
+  deviation=circle(mid.map(q=>norm(angle(q.x,q.y)-d*90)));
+ }
+ points.push({d,deviation,span,peak,after,tail,index,up,trace});clearAttempt();
+}
+function cancel(){if(active)clearAttempt('Попытка прервалась. Повтори текущее движение.')}
+area.onpointercancel=cancel;window.addEventListener('blur',cancel);window.addEventListener('resize',cancel);
+$('#restart').onclick=()=>{points=[];clearAttempt()};
+$('#undo').onclick=()=>{points.pop();clearAttempt()};
+mode.onchange=update;
+function report(){
+ const clicks=points.slice(0,3),moves=points.slice(3);
+ const rows=dirs.map((name,d)=>{let r=moves.filter(p=>p.d===d),a=circle(r.map(p=>p.deviation)),spread=Math.max(...r.map(p=>Math.abs(norm(a-p.deviation))));
+ return {name,d,a,spread,post:median(r.map(p=>p.after))}});
+ const axis=circle(rows.map(r=>r.a)),disp=Math.max(...rows.map(r=>Math.abs(norm(r.a-axis))));
+ const consistent=disp<=12&&rows.every(r=>r.spread<18);
+ const click=Math.max(...clicks.map(c=>c.peak)),post=Math.max(...moves.map(p=>p.after));
+ const summary=(consistent?'Наклон '+deg(axis):'Направления расходятся')+' · клик до '+fmt(click)+' px · после отпускания до '+fmt(post)+' px';
+ let svg='<path d="M25 145H325M175 10V280" stroke="#92a8ae" stroke-dasharray="4 4"/><circle cx="175" cy="145" r="115" fill="none" stroke="#dae1dc"/>';
+ for (let p of moves){
+  const k=108/p.span;
+  const xy=q=>(175+q.x*k).toFixed(2)+','+(145+q.y*k).toFixed(2);
+  svg+='<polyline fill="none" stroke="#147663" stroke-opacity=".6" stroke-width="2.2" points="'+p.trace.slice(0,p.index+1).map(xy).join(' ')+'"/><polyline fill="none" stroke="#d87a26" stroke-width="3" points="'+p.trace.slice(p.index).map(xy).join(' ')+'"/>'
+ }
+ $('#out').innerHTML='<div class="cards"><div>Общий наклон<b>'+(consistent?deg(axis):'Разный')+'</b>'+(consistent?'Плюс — по часовой стрелке':'Сверь четыре направления')+'</div><div>Клик без шарика · максимум<b>'+fmt(click)+' px</b>Три контрольных клика</div><div>После отпускания · максимум<b>'+fmt(post)+' px</b>За 350 мс после ЛКМ</div></div><div class="columns"><svg id="plot" viewBox="0 0 350 290">'+svg+'<circle cx="175" cy="145" r="4" fill="#173e40"/></svg><div><table><thead><tr><th>Ход</th><th>Угол</th><th>Разброс</th><th>После ЛКМ</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+arrows[r.d]+' '+r.name+'</td><td>'+deg(r.a)+'</td><td>'+fmt(r.spread)+'°</td><td>'+fmt(r.post)+' px</td></tr>').join('')+'</tbody></table><p class="sub">Угол и сдвиг — медианы трёх ходов. Разброс — наибольшее отклонение от медианы угла.</p><p class="sub">Зелёный — путь до отпускания ЛКМ, оранжевый — после. Длины приведены к одному масштабу по конечной точке каждого хода.</p></div></div>';
+ return summary
+}
+$('#next').onclick=()=>{runs.push({name:mode.value,summary:report(),points});points=[];mode.selectedIndex=1-mode.selectedIndex;clearAttempt();renderSaved();$('#msg').textContent='Смени режим на клавиатуре. Во время движения шарика нажми X один раз.'};
+$('#export').onclick=()=>{
+ const link=document.createElement('a'),file=new Blob([JSON.stringify({runs:[...runs,{name:mode.value,summary:report(),points}]})],{type:'application/json'});
+ link.href=URL.createObjectURL(file);link.download='Charybdis-directions.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+};
+update();
+</script></html>
