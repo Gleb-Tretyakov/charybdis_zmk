@@ -1,0 +1,5 @@
+
+// Same axes, same input listener and same layer activation as April.
+&trackball {
+    cpi = <800>;
+};

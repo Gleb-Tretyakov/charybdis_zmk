@@ -1,2 +1,10 @@
 boards/shields/charybdis/charybdis.keymap
 drivers/
+
+# Generated distribution archives and local measurement sessions.
+/output/*.zip
+/output/*.bundle
+/output/charybdis-next/Direction-analysis.html
+/output/**/Charybdis-directions*.json
+/output/**/Charybdis-8*.json
+/experiments/**/__pycache__/

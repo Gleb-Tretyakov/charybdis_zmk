@@ -1,0 +1,15 @@
+
+// Only change normal travel. 1200 * 2/9 = 1600 / 6 for X.
+// The scroll mapper still receives 800 counts per inch before fine_wheel.
+&trackball {
+    cpi = <1200>;
+};
+
+&trackball_listener {
+    wheel_mode {
+        input-processors = <&zip_xy_scaler 2 3>, <&zip_xy_to_scroll_mapper>;
+    };
+    fine_mode {
+        input-processors = <&zip_xy_scaler 2 9>, <&fine_wheel 1 3>;
+    };
+};

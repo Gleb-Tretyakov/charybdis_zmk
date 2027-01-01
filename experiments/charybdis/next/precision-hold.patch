@@ -1,0 +1,34 @@
+--- a/charybdis.keymap
++++ b/charybdis.keymap
+@@ -435,4 +435,17 @@
+
+     behaviors {
++        // Press X before moving the ball. A quick letter roll stays text,
++        // but either thumb button confirms precision immediately.
++        fine_x: fine_x {
++            compatible = "zmk,behavior-hold-tap";
++            #binding-cells = <2>;
++            bindings = <&mo>, <&kp>;
++            flavor = "hold-preferred";
++            tapping-term-ms = <180>;
++            hold-while-undecided;
++            hold-trigger-key-positions = <53 54>;
++        };
++
++
+         // Улучшенные home row mods
+         hml: homerow_mods_left {
+@@ -1102,5 +1115,5 @@
+     &kp TAB            &kp Q              &kp W              &kp E              &kp R              &kp T                                                      &kp Y              &kp U              &kp I              &kp O              &kp P                &kp LBKT
+     &mt_lctl_esc LCTRL ESC  &hml LGUI A   &hml LALT S        &hml LCTRL D       &hml LSHFT F       &kp G                                                      &kp H              &hmr RSHFT J       &hmr RCTRL K       &hmr RALT L        &hmr RGUI SEMI       &kp SQT
+-    &dt_shift          &kp Z              &kp X              &kp C              &kp V              &kp B                                                      &kp N              &kp M              &comma_semi        &dot_colon         &kp FSLH             &mt_rsft_ent RSHFT ENTER
++    &dt_shift          &kp Z              &fine_x SNIPER X              &kp C              &kp V              &kp B                                                      &kp N              &kp M              &comma_semi        &dot_colon         &kp FSLH             &mt_rsft_ent RSHFT ENTER
+                                                               &dt_lang               &smart_layer LOWER SPACE &kp LGUI                                              &kp RALT           &smart_layer SYMB BSPC &mkp LCLK
+                                                                                  &mkp RCLK          &mo NAV
+@@ -1186,5 +1199,5 @@
+     &trans             &trans             &trans             &trans             &trans             &trans                                                     &trans             &trans             &msc SCRL_UP       &trans             &trans               &trans
+     &mt_lctl_esc LCTRL ESC &trans             &trans             &trans             &trans             &trans                                                     &trans             &mmv MOVE_LEFT     &mmv MOVE_DOWN     &mmv MOVE_UP       &mmv MOVE_RIGHT      &trans
+-    &dt_shift          &tog SCROLL        &tog SNIPER        &trans             &trans             &trans                                                     &trans             &trans             &msc SCRL_DOWN     &trans             &trans               &mt_rsft_ent RSHFT ENTER
++    &dt_shift          &tog SCROLL        &mo SNIPER         &trans             &trans             &trans                                                     &trans             &trans             &msc SCRL_DOWN     &trans             &trans               &mt_rsft_ent RSHFT ENTER
+                                                               &trans             &trans             &trans                                                     &mkp RCLK          &mkp LCLK          &mkp LCLK
+                                                                                  &mkp RCLK         &trans

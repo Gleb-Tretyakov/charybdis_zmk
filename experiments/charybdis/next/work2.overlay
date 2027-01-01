@@ -1,0 +1,27 @@
+
+// Keep sensor resolution at 1600 CPI. Scale reported motion, retaining remainders.
+// Earlier child nodes win. Wheel axes are isolated to avoid diagonal drift.
+&trackball_listener {
+    /delete-node/ sniper;
+    /delete-node/ scroller;
+    input-processors = <&zip_xy_scaler 1 2>;
+
+    vertical_scroll {
+        layers = <9>;
+        input-processors = <&zip_x_scaler 0 1>, <&zip_y_scaler 1 32>,
+                           <&zip_xy_to_scroll_mapper>;
+    };
+    horizontal_scroll {
+        layers = <10>;
+        input-processors = <&zip_y_scaler 0 1>, <&zip_x_scaler 1 32>,
+                           <&zip_xy_to_scroll_mapper>;
+    };
+    precision {
+        layers = <7>;
+        input-processors = <&zip_xy_scaler 1 6>;
+    };
+    traverse {
+        layers = <8>;
+        input-processors = <&zip_xy_scaler 3 4>;
+    };
+};

@@ -1,0 +1,44 @@
+--- a/app/src/split/bluetooth/central.c
++++ b/app/src/split/bluetooth/central.c
+@@ -214,6 +214,9 @@
+
+     // Clean up previously discovered handles;
+     slot->subscribe_params.value_handle = 0;
++#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
++    slot->batt_lvl_subscribe_params.value_handle = 0;
++#endif
+     slot->run_behavior_handle = 0;
+     slot->selected_physical_layout_handle = 0;
+ #if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
+@@ -952,13 +955,18 @@
+     char addr[BT_ADDR_LE_STR_LEN];
+     int err;
+
++    int slot_idx = peripheral_slot_index_for_conn(conn);
++    if (slot_idx < 0) {
++        return;
++    }
++
+     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
+
+     LOG_DBG("Disconnected: %s (reason %d)", addr, reason);
+
+ #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+     struct peripheral_event_wrapper ev = {
+-        .source = peripheral_slot_index_for_conn(conn),
++        .source = slot_idx,
+         .event = {.type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
+                   .data = {.battery_event = {
+                                .level = 0,
+--- a/app/src/split/central.c
++++ b/app/src/split/central.c
+@@ -55,6 +55,9 @@
+ #endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+ #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+     case ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT: {
++        if (source >= ARRAY_SIZE(peripheral_battery_levels)) {
++            return -EINVAL;
++        }
+         struct zmk_peripheral_battery_state_changed battery_ev = {
+             .source = source,
+             .state_of_charge = ev.data.battery_event.level,

@@ -1,0 +1,32 @@
+--- a/app/src/split/bluetooth/central.c
++++ b/app/src/split/bluetooth/central.c
+@@ -423,6 +423,9 @@
+     struct zmk_peripheral_battery_state_changed ev;
+     while (k_msgq_get(&peripheral_batt_lvl_msgq, &ev, K_NO_WAIT) == 0) {
+         LOG_DBG("Triggering peripheral battery level change %u", ev.state_of_charge);
++        if (ev.source >= ARRAY_SIZE(peripheral_battery_levels)) {
++            continue;
++        }
+         peripheral_battery_levels[ev.source] = ev.state_of_charge;
+         raise_zmk_peripheral_battery_state_changed(ev);
+     }
+@@ -970,6 +973,10 @@
+ static void split_central_disconnected(struct bt_conn *conn, uint8_t reason) {
+     char addr[BT_ADDR_LE_STR_LEN];
+     int err;
++    int slot_idx = peripheral_slot_index_for_conn(conn);
++    if (slot_idx < 0) {
++        return;
++    }
+
+     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
+
+@@ -977,7 +984,7 @@
+
+ #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+     struct zmk_peripheral_battery_state_changed ev = {
+-        .source = peripheral_slot_index_for_conn(conn), .state_of_charge = 0};
++        .source = slot_idx, .state_of_charge = 0};
+     k_msgq_put(&peripheral_batt_lvl_msgq, &ev, K_NO_WAIT);
+     k_work_submit(&peripheral_batt_lvl_work);
+ #endif // IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)

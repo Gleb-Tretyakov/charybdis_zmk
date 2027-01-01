@@ -1,0 +1,331 @@
+/*
+    Charybdis Work 2 • macOS • 56 positions
+    Pair with work2.overlay. Motion does not activate keyboard layers.
+    Copyright (c) 2023 The ZMK Contributors
+    SPDX-License-Identifier: MIT
+*/
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/zmk/mouse.h>
+
+#define BASE 0
+#define COLEMAK_DH 1
+#define GAMING 2
+#define LOWER 3
+#define SYMB 4
+#define NAV 5
+#define ADJUST 6
+#define AGENT 7
+#define TRAVERSE 8
+#define SCROLL 9
+#define PAN 10
+
+// Оптимизированные глобальные настройки
+&lt {
+    tapping-term-ms = <155>;
+    quick-tap-ms = <0>;
+    flavor = "balanced";
+};
+
+&mt {
+    tapping-term-ms = <190>;
+    quick-tap-ms = <120>;
+    flavor = "balanced";
+};
+
+&sk {
+    release-after-ms = <1500>;
+    quick-release;
+};
+
+&caps_word {
+    continue-list = <UNDERSCORE MINUS BACKSPACE DELETE>;
+};
+
+/ {
+    behaviors {
+        clear_profile: clear_profile {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1500>;
+            bindings = <&clear_one>, <&none>;
+        };
+
+        // Улучшенные home row mods
+        hml: homerow_mods_left {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <280>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <90>;
+            flavor = "balanced";
+            bindings = <&kp>, <&kp>;
+            hold-trigger-key-positions = <6 7 8 9 10 11 18 19 20 21 22 23 30 31 32 33 34 35 42 43 44 45 46 47 51 52 55>;
+            hold-trigger-on-release;
+        };
+
+        hmr: homerow_mods_right {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <280>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <90>;
+            flavor = "balanced";
+            bindings = <&kp>, <&kp>;
+            hold-trigger-key-positions = <0 1 2 3 4 5 12 13 14 15 16 17 24 25 26 27 28 29 36 37 38 39 40 41 48 49 50 53 54>;
+            hold-trigger-on-release;
+        };
+
+        // Улучшенный Ctrl/Esc
+        mt_lctl_esc: mt_lctl_esc {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <175>;
+            quick-tap-ms = <120>;
+            flavor = "balanced";
+            bindings = <&kp>, <&kp>;
+        };
+
+        mt_rsft_ent: mt_rsft_ent {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <190>;
+            quick-tap-ms = <120>;
+            flavor = "balanced";
+            bindings = <&kp>, <&kp>;
+        };
+
+        // Sticky keys с настройками для комфорта
+        ss: sticky_shift {
+            compatible = "zmk,behavior-sticky-key";
+            #binding-cells = <1>;
+            bindings = <&kp>;
+            release-after-ms = <1200>;
+            quick-release;
+        };
+
+        lang_agent: lang_agent {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <190>;
+            flavor = "balanced";
+            bindings = <&mo>, <&kp>;
+        };
+
+        // Интеллектуальная смена слоя/клавиши
+        smart_layer: smart_layer {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <190>;
+            quick-tap-ms = <120>;
+            flavor = "balanced";
+            bindings = <&mo>, <&kp>;
+        };
+
+        dt_shift: dt_shift {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&ss LSHFT>, <&caps_word>, <&kp CAPS>;
+        };
+
+        // Mod morphs для символов
+        comma_semi: comma_semicolon {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp COMMA>, <&kp SEMICOLON>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        dot_colon: dot_colon {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DOT>, <&kp COLON>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        slash_qmark: slash_question {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp FSLH>, <&kp QMARK>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        excl_pipe: exclamation_pipe {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp EXCL>, <&kp PIPE>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+    };
+
+    macros {
+        clear_one: clear_one {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap &bt BT_CLR>;
+        };
+
+        // Browser only. No Enter, no automatic paste.
+        copy_url: copy_url {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <100>;
+            tap-ms = <25>;
+            bindings = <&macro_tap &kp LG(L) &kp LG(C) &kp ESC>;
+        };
+
+        lock_screen: lock_screen {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <5>;
+            bindings = <&macro_press &kp LGUI &kp LCTRL>,
+                       <&macro_tap &kp Q>,
+                       <&macro_release &kp LGUI &kp LCTRL>;
+        };
+
+    };
+
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        tri_layer {
+            if-layers = <LOWER SYMB>;
+            then-layer = <ADJUST>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        // Russian macOS needs BSLH, RBKT, Shift+COMMA and Shift+DOT for Ё Ъ Б Ю.
+        BASE {
+            bindings = <
+            &kp BSLH                   &kp N1                     &kp N2                     &kp N3                     &kp N4                     &kp N5                         &kp N6                     &kp N7                     &kp N8                     &kp N9                     &kp N0                     &kp RBKT
+            &lt SCROLL TAB             &kp Q                      &kp W                      &kp E                      &kp R                      &kp T                          &kp Y                      &kp U                      &kp I                      &kp O                      &kp P                      &kp LBKT
+            &mt_lctl_esc LCTRL ESC     &hml LGUI A                &hml LALT S                &hml LCTRL D               &hml LSHFT F               &kp G                          &kp H                      &hmr RSHFT J               &hmr RCTRL K               &hmr RALT L                &hmr RGUI SEMI             &kp SQT
+            &dt_shift                  &kp Z                      &kp X                      &kp C                      &kp V                      &kp B                          &kp N                      &kp M                      &kp COMMA                  &kp DOT                    &kp FSLH                   &mt_rsft_ent RSHFT ENTER
+                                                    &lang_agent AGENT LG(SPACE) &smart_layer LOWER SPACE   &kp LGUI                       &kp RALT                   &smart_layer SYMB BSPC
+                                                                        &mkp LCLK                  &mkp RCLK                      &mo NAV
+            >;
+        };
+
+        COLEMAK_DH {
+            bindings = <
+            &kp GRAVE                 &kp N1                    &kp N2                    &kp N3                    &kp N4                    &kp N5                        &kp N6                    &kp N7                    &kp N8                    &kp N9                    &kp N0                    &lock_screen
+            &kp TAB                   &kp B                     &kp Y                     &kp O                     &kp U                     &kp SQT                       &slash_qmark              &kp L                     &kp D                     &kp W                     &kp V                     &kp Z
+            &mt_lctl_esc LCTRL ESC    &hml LGUI C               &hml LALT I               &hml LCTRL E              &hml LSHFT A              &comma_semi                   &dot_colon                &hmr RSHFT H              &hmr RCTRL T              &hmr RALT S               &hmr RGUI N               &kp Q
+            &dt_shift                 &kp G                     &kp X                     &kp J                     &kp K                     &excl_pipe                    &kp SEMI                  &kp R                     &kp M                     &kp F                     &kp P                     &mt_rsft_ent RSHFT ENTER
+                                                    &to BASE                  &smart_layer LOWER SPACE  &kp LGUI                      &kp RALT                  &smart_layer SYMB BSPC
+                                                                        &mkp LCLK                 &mkp RCLK                     &mo NAV
+            >;
+        };
+
+        GAMING {
+            bindings = <
+            &kp GRAVE                 &kp N1                    &kp N2                    &kp N3                    &kp N4                    &kp N5                        &kp N6                    &kp N7                    &kp N8                    &kp N9                    &kp N0                    &lock_screen
+            &kp TAB                   &kp Q                     &kp W                     &kp E                     &kp R                     &kp T                         &kp Y                     &kp U                     &kp I                     &kp O                     &kp P                     &kp LBKT
+            &kp ESC                   &hml LGUI A               &hml LALT S               &hml LCTRL D              &hml LSHFT F              &kp G                         &kp H                     &hmr RSHFT J              &hmr RCTRL K              &hmr RALT L               &hmr RGUI SEMI            &kp SQT
+            &dt_shift                 &kp Z                     &kp X                     &kp C                     &kp V                     &kp B                         &kp N                     &kp M                     &comma_semi               &dot_colon                &kp FSLH                  &mt_rsft_ent RSHFT ENTER
+                                                    &to BASE                  &kp SPACE                 &kp LCTRL                     &kp RALT                  &kp BSPC
+                                                                        &kp ENTER                 &kp LALT                      &kp R
+            >;
+        };
+
+        LOWER {
+            bindings = <
+            &kp F1                    &kp F2                    &kp F3                    &kp F4                    &kp F5                    &kp F6                        &kp F7                    &kp F8                    &kp F9                    &kp F10                   &kp F11                   &kp F12
+            &kp GRAVE                 &kp EXCL                  &kp AT                    &kp HASH                  &kp DLLR                  &kp PRCNT                     &kp CARET                 &kp N7                    &kp N8                    &kp N9                    &kp PLUS                  &kp STAR
+            &mt_lctl_esc LCTRL ESC    &hml LGUI AMPS            &hml LALT LPAR            &hml LCTRL RPAR           &hml LSHFT UNDER          &kp MINUS                     &kp EQUAL                 &hmr RSHFT N4             &hmr RCTRL N5             &hmr RALT N6              &hmr RGUI DOT             &kp FSLH
+            &bootloader               &kp PIPE                  &kp LBKT                  &kp RBKT                  &kp LBRC                  &kp RBRC                      &kp N0                    &kp N1                    &kp N2                    &kp N3                    &kp COMMA                 &mt_rsft_ent RSHFT ENTER
+                                                    &mo SYMB                  &trans                    &trans                        &trans                    &kp DEL
+                                                                        &mo SYMB                  &trans                        &trans
+            >;
+        };
+
+        SYMB {
+            bindings = <
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &kp N1                    &kp N2                    &kp N3                    &kp N4                    &kp N5                    &trans
+            &kp LS(GRAVE)             &kp EXCL                  &kp LT                    &kp GT                    &kp DQT                   &kp PIPE                      &kp AMPS                  &kp UNDER                 &kp LBKT                  &kp RBKT                  &kp PRCNT                 &kp AMPS
+            &mt_lctl_esc LCTRL ESC    &hml LGUI AT              &hml LALT MINUS           &hml LCTRL PLUS           &hml LSHFT EQUAL          &kp HASH                      &kp PIPE                  &hmr RSHFT COLON          &hmr RCTRL LPAR           &hmr RALT RPAR            &hmr RGUI QMARK           &kp SQT
+            &dt_shift                 &kp CARET                 &kp FSLH                  &kp STAR                  &kp BSLH                  &none                         &kp LS(GRAVE)             &kp DLLR                  &kp LBRC                  &kp RBRC                  &kp AT                    &mt_rsft_ent RSHFT ENTER
+                                                    &mo LOWER                 &kp SPACE                 &trans                        &trans                    &trans
+                                                                        &mo LOWER                 &trans                        &trans
+            >;
+        };
+
+        // Keyboard shortcuts for Firefox. Copy URL only in a focused browser.
+        NAV {
+            bindings = <
+            &kp LG(D)                  &kp C_PREV                 &kp C_PP                   &kp C_NEXT                 &kp C_VOL_UP               &kp C_VOL_DN                   &none                      &bootloader                &kp LG(MINUS)              &kp LG(EQUAL)              &kp LG(N0)                 &none
+            &kp LG(TAB)                &kp LG(L)                  &kp LG(LA(LEFT))           &kp LG(LA(RIGHT))          &kp LG(LS(T))              &kp LG(T)                      &kp PG_UP                  &kp LA(LEFT)               &kp UP                     &kp LA(RIGHT)              &kp LG(K)                  &kp LG(LS(N4))
+            &kp ESC                    &kp LG(LBKT)               &mo PAN                    &kp LG(RBKT)               &kp LG(F)                  &copy_url                      &kp PG_DN                  &kp LEFT                   &kp DOWN                   &kp RIGHT                  &kp LG(G)                  &kp LG(LS(G))
+            &kp LSHFT                  &kp LG(Z)                  &kp LG(X)                  &kp LG(C)                  &kp LG(V)                  &kp LG(LS(V))                  &kp LG(UP)                 &kp LG(DOWN)               &kp LC(LEFT)               &kp LC(RIGHT)              &kp LG(GRAVE)              &none
+                                                    &mo TRAVERSE               &mkp MCLK                  &trans                         &trans                     &kp C_MUTE
+                                                                        &trans                     &trans                         &trans
+            >;
+        };
+
+        // Hold Space, then Language. Q requires a further 1500 ms hold to clear a profile.
+        ADJUST {
+            bindings = <
+            &trans                     &bt BT_SEL 0               &bt BT_SEL 1               &bt BT_SEL 2               &bt BT_SEL 3               &bt BT_SEL 4                   &trans                     &trans                     &trans                     &trans                     &sys_reset                 &lock_screen
+            &trans                     &clear_profile 0 0         &trans                     &trans                     &trans                     &out OUT_TOG                   &trans                     &to COLEMAK_DH             &to GAMING                 &to BASE                   &trans                     &trans
+            &mt_lctl_esc LCTRL ESC     &trans                     &trans                     &trans                     &trans                     &trans                         &kp LEFT                   &kp DOWN                   &kp UP                     &kp RIGHT                  &trans                     &trans
+            &dt_shift                  &bootloader                &sys_reset                 &trans                     &trans                     &trans                         &kp HOME                   &kp PG_DN                  &kp PG_UP                  &kp END                    &trans                     &mt_rsft_ent RSHFT ENTER
+                                                    &to BASE                   &trans                     &trans                         &trans                     &trans
+                                                                        &to BASE                   &trans                         &trans
+            >;
+        };
+
+        // In the Codex app the voice shortcuts on 9 and 0 require the local overrides.
+        AGENT {
+            bindings = <
+            &kp LG(GRAVE)              &kp N1                     &kp N2                     &kp N3                     &kp N4                     &kp N5                         &kp LG(N)                  &kp LG(LA(A))              &kp LG(B)                  &kp LG(LS(R))              &kp LG(LA(LS(R)))          &none
+            &kp TAB                    &kp ESC                    &kp LG(LA(LEFT))           &kp LG(LA(RIGHT))          &kp LC(LS(G))              &kp LC(GRAVE)                  &kp PG_UP                  &kp LA(LEFT)               &kp UP                     &kp LA(RIGHT)              &kp PG_DN                  &kp BSPC
+            &kp LCTRL                  &kp LG(A)                  &kp LSHFT                  &kp LG(LS(Z))              &kp LG(F)                  &kp LG(K)                      &kp LG(LEFT)               &kp LEFT                   &kp DOWN                   &kp RIGHT                  &kp LG(RIGHT)              &kp ESC
+            &kp LSHFT                  &kp LG(Z)                  &kp LG(X)                  &kp LG(C)                  &kp LG(V)                  &kp LG(LS(V))                  &kp LS(LA(LEFT))           &kp LS(LA(RIGHT))          &kp LS(LG(LEFT))           &kp LS(LG(RIGHT))          &kp LG(FSLH)               &kp LS(ENTER)
+                                                    &trans                     &kp SPACE                  &kp LGUI                       &kp RALT                   &kp BSPC
+                                                                        &trans                     &trans                         &none
+            >;
+        };
+
+        TRAVERSE {
+            bindings = <
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+                                                    &trans                    &trans                    &trans                        &trans                    &trans
+                                                                        &trans                    &trans                        &trans
+            >;
+        };
+
+        SCROLL {
+            bindings = <
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+                                                    &trans                    &trans                    &trans                        &trans                    &trans
+                                                                        &trans                    &trans                        &trans
+            >;
+        };
+
+        PAN {
+            bindings = <
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+            &trans                    &trans                    &trans                    &trans                    &trans                    &trans                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+                                                    &trans                    &trans                    &trans                        &trans                    &trans
+                                                                        &trans                    &trans                        &trans
+            >;
+        };
+
+    };
+};

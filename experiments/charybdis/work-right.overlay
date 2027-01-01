@@ -1,0 +1,8 @@
+
+// Layer 7 belongs to the prompt editor. Ball motion must never activate it.
+&trackball_listener {
+    /delete-property/ input-processors;
+    scroller {
+        input-processors = <&zip_xy_scaler 1 32>, <&zip_xy_to_scroll_mapper>;
+    };
+};
